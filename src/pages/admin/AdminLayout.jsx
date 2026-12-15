@@ -1,3 +1,4 @@
+import { API_URL } from '../../api';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { LogOut, LayoutDashboard, Users, AlertTriangle, Menu, X } from 'lucide-react';
@@ -19,10 +20,10 @@ const AdminLayout = () => {
 
   const fetchStats = async () => {
     try {
-  const vRes = await axios.get('https://deliver-user-service.onrender.com/admin/verifications');
+  const vRes = await axios.get(`${API_URL}/api/riders/admin/verifications`);
   setPendingCount(vRes.data.length);
 
-  const rRes = await axios.get('https://deliver-user-service.onrender.com/admin/all-reports');
+  const rRes = await axios.get(`${API_URL}/api/riders/admin/all-reports`);
   setReportCount(rRes.data.length);
 } catch (err) {
   console.error('Failed to fetch admin stats:', err);

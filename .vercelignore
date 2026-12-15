@@ -1,0 +1,7 @@
+server/
+patch_backend.*
+lint_output.json
+screenshots/
+.env*
+node_modules/
+dist/

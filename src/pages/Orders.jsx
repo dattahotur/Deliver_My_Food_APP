@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Package, CheckCircle } from 'lucide-react';
@@ -16,7 +17,7 @@ const Orders = () => {
 
   const fetchOrders = async () => {
     try {
-      const res = await axios.get('https://api-gateway-g0a8.onrender.com/api/delivery/available');
+      const res = await axios.get(`${API_URL}/api/delivery/available`);
       setOrders(res.data);
     } catch (err) {
       console.error(err);
@@ -27,14 +28,15 @@ const Orders = () => {
 
   const acceptOrder = async (id) => {
     try {
-      await axios.post(`https://api-gateway-g0a8.onrender.com/api/delivery/${id}/accept-delivery`, {
+      await axios.post(`${API_URL}/api/delivery/${id}/accept-delivery`, {
         driverId: user?.id,
         driverName: user?.name
       });
       setOrders(orders.filter(o => o._id !== id));
       addToast('Order accepted! Head to the pickup location.', 'success');
-    } catch {
-      addToast('Failed to accept order.', 'error');
+    } catch (err) {
+      fetchOrders();
+      addToast(err.response?.data?.error || 'Failed to accept order.', 'error');
     }
   };
 
@@ -76,14 +78,14 @@ const Orders = () => {
                 <span style={{ backgroundColor: 'rgba(59, 130, 246, 0.2)', color: 'var(--primary)', padding: '0.25rem 0.75rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600 }}>
                   Order #{order._id.substring(0, 6)}
                 </span>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Payment: {order.paymentMethod}</span>
+                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Payment: {order.paymentMethod ?? 'Unavailable'}</span>
               </div>
               
               <div style={{ marginBottom: '1rem' }}>
                 <p style={{ fontWeight: 600, fontSize: '1.125rem' }}>Pickup: {order.pickupAddress || `Donor #${order.donorId}`}</p>
                 <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Dropoff: {order.dropoffAddress || order.userName} {order.dropoffPhone && `(${order.dropoffPhone})`}</p>
                 <div style={{ marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ padding: '2px 8px', backgroundColor: 'var(--bg-surface-elevated)', borderRadius: '4px', fontSize: '0.875rem' }}>Qty: {order.quantity}</span>
+                    <span style={{ padding: '2px 8px', backgroundColor: 'var(--bg-surface-elevated)', borderRadius: '4px', fontSize: '0.875rem' }}>Qty: {order.quantity ?? 'Unavailable'}</span>
                     <h3 style={{ fontSize: '1.125rem', color: 'var(--success)' }}>Earnings: ₹45.00</h3>
                 </div>
               </div>

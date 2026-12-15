@@ -1,3 +1,4 @@
+import { API_URL } from '../../api';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Inbox, ShieldAlert, Star, Loader2, AlertTriangle, UserX, RotateCcw } from 'lucide-react';
@@ -19,8 +20,8 @@ const AdminReports = () => {
     try {
       setLoading(true);
       const [reportsRes, usersRes] = await Promise.all([
-        axios.get('https://deliver-user-service.onrender.com/admin/all-reports'),
-        axios.get('https://deliver-user-service.onrender.com/admin/all')
+        axios.get(`${API_URL}/api/riders/admin/all-reports`),
+        axios.get(`${API_URL}/api/riders/admin/all`)
       ]);
       setReports(reportsRes.data);
       setUsers(usersRes.data);
@@ -44,11 +45,11 @@ const AdminReports = () => {
     
     try {
       if (type === 'restrict') {
-        await axios.put(`https://deliver-user-service.onrender.com/${report.targetUserId}/restrict`);
+        await axios.put(`${API_URL}/api/riders/${report.targetUserId}/restrict`);
         addToast(`Account for ${report.targetUserName} restricted.`, 'error');
         setReports(prev => prev.filter(r => r.targetUserId !== report.targetUserId));
       } else {
-        await axios.post('https://deliver-user-service.onrender.com/warn-rider', {
+        await axios.post(`${API_URL}/api/riders/warn-rider-final`, {
           targetUserId: report.targetUserId,
           reason: report.feedback,
           adminName: "Platform Admin",
@@ -73,7 +74,7 @@ const AdminReports = () => {
 
   const handleRestore = async (userId, name) => {
     try {
-      await axios.put(`https://deliver-user-service.onrender.com/${userId}/restore`);
+      await axios.put(`${API_URL}/api/riders/${userId}/restore`);
       addToast(`Account for ${name} restored successfully.`, 'success');
       fetchData();
     } catch (err) {

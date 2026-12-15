@@ -1,3 +1,4 @@
+import { API_URL } from '../../api';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Check, X, FileText, ExternalLink, ShieldCheck, Trash2, Users, UserCheck } from 'lucide-react';
@@ -36,7 +37,7 @@ const AdminUsers = () => {
 
   const fetchUsers = async () => {
     try {
-      const res = await axios.get('https://deliver-user-service.onrender.com');
+      const res = await axios.get(`${API_URL}/api/riders`);
       setUsers(res.data);
     } catch (err) {
       console.error(err);
@@ -48,7 +49,7 @@ const AdminUsers = () => {
 
   const fetchRequests = async () => {
     try {
-      const res = await axios.get('https://deliver-user-service.onrender.com/admin/verifications');
+      const res = await axios.get(`${API_URL}/api/riders/admin/verifications`);
       setRequests(res.data);
     } catch (err) {
       console.error(err);
@@ -66,7 +67,7 @@ const AdminUsers = () => {
   const executeDeleteUser = async () => {
     if (!confirmDeleteUser) return;
     try {
-      await axios.delete(`https://deliver-user-service.onrender.com/${confirmDeleteUser}`);
+      await axios.delete(`${API_URL}/api/riders/${confirmDeleteUser}`);
       setUsers(prev => prev.filter(u => (u.id || u._id) !== confirmDeleteUser));
       addToast('User account deleted successfully.', 'success');
     } catch {
@@ -92,7 +93,7 @@ const AdminUsers = () => {
 
   const handleFinalize = async (status) => {
     try {
-      await axios.put(`https://deliver-user-service.onrender.com/admin/verify/${reviewUser.id}`, { status });
+      await axios.put(`${API_URL}/api/riders/admin/verify/${reviewUser.id}`, { status });
       setRequests(requests.filter(req => req.id !== reviewUser.id));
       setReviewUser(null);
       addToast(status === 'verified' ? 'User verified successfully!' : 'Verification rejected.', status === 'verified' ? 'success' : 'info');

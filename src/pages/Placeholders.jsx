@@ -1,3 +1,5 @@
+import ReportCounts from '../components/ReportCounts';
+import { API_URL } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { IndianRupee, TrendingUp, TrendingDown, Star, Award, Clock, ArrowRight, ShieldCheck, Minus, Building, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -59,8 +61,8 @@ export const Earnings = () => {
     try {
       setLoading(true);
       const [ordersRes, userRes] = await Promise.all([
-        axios.get(`https://api-gateway-g0a8.onrender.com/api/orders/driver/${user.id}`),
-        axios.get(`https://deliver-user-service.onrender.com/${user.id}`)
+        axios.get(`${API_URL}/api/orders/driver/${user.id}`),
+        axios.get(`${API_URL}/api/riders/${user.id}`)
       ]);
 
       const myCompleted = ordersRes.data.filter(o =>
@@ -146,7 +148,7 @@ export const Earnings = () => {
     setIsWithdrawing(true);
     try {
       const details = withdrawMethod === 'bank' ? bankDetails : { upiId };
-      const res = await axios.post(`https://deliver-user-service.onrender.com/${user.id}/withdraw`, {
+      const res = await axios.post(`${API_URL}/api/riders/${user.id}/withdraw`, {
         amount,
         method: withdrawMethod,
         details
@@ -569,8 +571,8 @@ export const Profile = () => {
       try {
         // Fetch all orders assigned to this driver
         const [ordersRes, userRes] = await Promise.all([
-          axios.get(`https://api-gateway-g0a8.onrender.com/api/orders/driver/${user.id}`),
-          axios.get(`https://deliver-user-service.onrender.com/${user.id}`)
+          axios.get(`${API_URL}/api/orders/driver/${user.id}`),
+          axios.get(`${API_URL}/api/riders/${user.id}`)
         ]);
 
         const allDriverOrders = ordersRes.data;
@@ -697,25 +699,7 @@ export const Profile = () => {
             )}
           </div>
 
-          {/* Reports */}
-          <div className="glass-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            <div className="flex items-center gap-2" style={{ color: 'var(--danger)' }}>
-              <Clock size={18} />
-              <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Reports</span>
-            </div>
-            {loading ? (
-              <p style={{ fontSize: '1.5rem', fontWeight: 700 }}>—</p>
-            ) : (
-              <>
-                <p style={{ fontSize: '1.5rem', fontWeight: 700 }}>
-                  {user?.reportCount || 0}
-                </p>
-                <p style={{ fontSize: '0.75rem', color: (user?.reportCount || 0) === 0 ? 'var(--success)' : 'var(--danger)' }}>
-                  {(user?.reportCount || 0) === 0 ? 'No issues reported' : 'Issue(s) on record'}
-                </p>
-              </>
-            )}
-          </div>
+          <ReportCounts riderId={user?.id} />
 
           {/* Total Trips */}
           <div className="glass-card" style={{ padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>

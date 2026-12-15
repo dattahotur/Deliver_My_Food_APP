@@ -1,3 +1,4 @@
+import { API_URL } from '../../api';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Users, Package, AlertTriangle, ShieldCheck } from 'lucide-react';
@@ -13,8 +14,8 @@ const AdminDashboard = () => {
   const fetchStats = async () => {
     try {
       const [userRes, orderRes] = await Promise.all([
-        axios.get('https://deliver-user-service.onrender.com/admin/stats'),
-        axios.get('https://api-gateway-g0a8.onrender.com/api/orders/admin/stats')
+        axios.get(`${API_URL}/api/riders/admin/stats`),
+        axios.get(`${API_URL}/api/orders/admin/stats`)
       ]);
       setStats({
          users: userRes.data,

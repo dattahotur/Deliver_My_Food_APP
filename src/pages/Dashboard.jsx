@@ -1,3 +1,5 @@
+import ReportCounts from '../components/ReportCounts';
+import { API_URL } from '../api';
 import { useState, useEffect, useRef } from 'react';
 import { MapPin, Navigation, IndianRupee, Truck, Zap, Bell, Clock, Package, ShieldAlert, Building, X } from 'lucide-react';
 import axios from 'axios';
@@ -47,7 +49,7 @@ const Dashboard = () => {
     const newStatus = !isOnline;
     setIsOnline(newStatus);
     try {
-      await axios.put(`https://deliver-user-service.onrender.com/${user.id}/online-status`, { isOnline: newStatus });
+      await axios.put(`${API_URL}/api/riders/${user.id}/online-status`, { isOnline: newStatus });
       if (refreshUser) refreshUser();
     } catch (err) {
       console.error('Failed to toggle online status', err);
@@ -58,7 +60,7 @@ const Dashboard = () => {
   const handleDismissWarning = async () => {
     if (!user?.id) return;
     try {
-      await axios.post(`https://deliver-user-service.onrender.com/${user.id}/clear-warnings`);
+      await axios.post(`${API_URL}/api/riders/${user.id}/clear-warnings`);
       addToast('Warning acknowledged & dismissed.', 'success');
       if (refreshUser) refreshUser();
     } catch (err) {
@@ -71,11 +73,11 @@ const Dashboard = () => {
     if (!user?.id) return;
     try {
       // 1. Fetch active delivery from Delivery Service
-      const activeRes = await axios.get(`https://api-gateway-g0a8.onrender.com/api/delivery/active/${user.id}`);
+      const activeRes = await axios.get(`${API_URL}/api/delivery/active/${user.id}`);
       setActiveDelivery(activeRes.data);
 
       // 2. Fetch available count from Delivery Service
-      const availRes = await axios.get('https://api-gateway-g0a8.onrender.com/api/delivery/available');
+      const availRes = await axios.get(`${API_URL}/api/delivery/available`);
       const available = availRes.data.length;
 
       if (available > prevAvailableRef.current && isOnline) {
@@ -85,7 +87,7 @@ const Dashboard = () => {
       setAvailableCount(available);
 
       // 3. Fetch stats from Order Service (using optimized driver endpoint)
-      const ordersRes = await axios.get(`https://api-gateway-g0a8.onrender.com/api/orders/driver/${user.id}`);
+      const ordersRes = await axios.get(`${API_URL}/api/orders/driver/${user.id}`);
       const myCompleted = ordersRes.data.filter(o =>
         (o.deliveryStatus === 'delivered' || o.status === 'completed')
       );
@@ -104,7 +106,7 @@ const Dashboard = () => {
       // 4. Fetch latest user profile to get synchronized balance
       let availableBalance = 0;
       try {
-        const userRes = await axios.get(`https://deliver-user-service.onrender.com/${user.id}`);
+        const userRes = await axios.get(`${API_URL}/api/riders/${user.id}`);
         availableBalance = userRes.data.availableEarnings || 0;
       } catch (err) {
         console.error("Failed to fetch user balance:", err);
@@ -160,7 +162,7 @@ const Dashboard = () => {
     setIsWithdrawing(true);
     try {
       const details = withdrawMethod === 'bank' ? bankDetails : { upiId };
-      const res = await axios.post(`https://deliver-user-service.onrender.com/${user.id}/withdraw`, {
+      const res = await axios.post(`${API_URL}/api/riders/${user.id}/withdraw`, {
         amount,
         method: withdrawMethod,
         details
@@ -198,17 +200,18 @@ const Dashboard = () => {
     if (!activeDelivery) return;
     try {
       // Update in delivery service (main source of truth for riders)
-      await axios.put(`https://api-gateway-g0a8.onrender.com/api/delivery/${activeDelivery._id}/status`, {
-        status
+      const result = await axios.put(`${API_URL}/api/delivery/${activeDelivery._id}/status`, {
+        driverId: user.id, status
       });
       
-      if (status === 'delivered') {
+      if (result.data.status === 'delivered') {
         addToast('🎉 Delivery completed! Earnings updated.', 'success');
       }
       fetchActiveDelivery();
     } catch (err) {
       console.error("Status Update Failed:", err.response?.data || err.message);
-      addToast("Failed to update status. Please check your internet connection.", "error");
+      fetchActiveDelivery();
+      addToast(err.response?.data?.error || 'Failed to update status.', "error");
     }
   };
 
@@ -467,6 +470,8 @@ const Dashboard = () => {
           <div style={{ width: '20px', height: '20px', backgroundColor: 'white', borderRadius: '50%', transform: isOnline ? 'translateX(24px)' : 'translateX(0)', transition: 'transform var(--transition-fast)' }}></div>
         </div>
       </div>
+
+      <ReportCounts riderId={user?.id} />
 
       {/* Quick Stats Row */}
       {isOnline && (

@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useToast } from './ToastContext';
@@ -18,7 +19,7 @@ export const AuthProvider = ({ children }) => {
       const parsedUser = JSON.parse(storedUser);
       setUser(parsedUser);
       // Fetch latest user data from DB to stay in sync
-      axios.get(`https://deliver-user-service.onrender.com/${parsedUser.id}`)
+      axios.get(`${API_URL}/api/${parsedUser.role === 'admin' ? 'users' : 'riders'}/${parsedUser.id}`)
         .then(res => {
            if (res.data.status === 'restricted') {
              logout();
@@ -30,7 +31,7 @@ export const AuthProvider = ({ children }) => {
         })
         .catch(err => {
            console.error("Failed to refresh user auth state", err);
-           if (err.response && (err.response.status === 403 || err.response.status === 404)) {
+           if (err.response && ([401, 403, 404].includes(err.response.status))) {
              logout();
              addToast('Your account has been restricted. Please contact admin.', 'error');
            }
@@ -42,7 +43,7 @@ export const AuthProvider = ({ children }) => {
   const refreshUser = async () => {
     if (user?.id) {
        try {
-         const res = await axios.get(`https://deliver-user-service.onrender.com/${user.id}`);
+         const res = await axios.get(`${API_URL}/api/${user.role === 'admin' ? 'users' : 'riders'}/${user.id}`);
          if (res.data.status === 'restricted') {
            logout();
            addToast('Your account has been restricted. Please contact admin.', 'error');
@@ -52,7 +53,7 @@ export const AuthProvider = ({ children }) => {
          }
        } catch (err) {
          console.error("Failed to refresh user", err);
-         if (err.response && (err.response.status === 403 || err.response.status === 404)) {
+         if (err.response && ([401, 403, 404].includes(err.response.status))) {
            logout();
            addToast('Your account has been restricted. Please contact admin.', 'error');
          }
@@ -62,8 +63,9 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const res = await axios.post('https://deliver-user-service.onrender.com/login', { email, password });
+      const res = await axios.post(`${API_URL}/api/riders/login`, { email, password });
       const userData = res.data.user;
+      if (res.data.token) localStorage.setItem('food_session', res.data.token);
       
       // Ensure only valid drivers can log into this specific app
       if (userData.role !== 'delivery-partner' && userData.role !== 'admin') {
@@ -80,13 +82,14 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (name, email, password) => {
     try {
-      const res = await axios.post('https://deliver-user-service.onrender.com/register', {
+      const res = await axios.post(`${API_URL}/api/riders/register`, {
         name,
         email,
         password,
         role: 'delivery-partner'
       });
       const userData = res.data.user;
+      if (res.data.token) localStorage.setItem('food_session', res.data.token);
       setUser(userData);
       localStorage.setItem('ride_partner_user', JSON.stringify(userData));
       return userData;
@@ -97,6 +100,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     setUser(null);
+    localStorage.removeItem('food_session');
     localStorage.removeItem('ride_partner_user');
   };
 

@@ -1,3 +1,4 @@
+import { API_URL } from '../api';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { Home, ListOrdered, DollarSign, User, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -15,7 +16,7 @@ const Layout = () => {
 
     const checkStatus = async () => {
       try {
-        const res = await axios.get(`https://deliver-user-service.onrender.com/${user.id}`);
+        const res = await axios.get(`${API_URL}/api/riders/${user.id}`);
         if (res.data.status === 'restricted' || res.data.status === 'deleted') {
           logout();
           addToast("Your account has been restricted. Please contact admin.", "error");
