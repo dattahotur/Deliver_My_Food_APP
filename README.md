@@ -1,212 +1,81 @@
-# Deliver My Food 🚚
+# DeliverMyFood
 
-A MERN Delivery Partner Management Platform Integrated with ShareMyFood for Real-Time Food Delivery Operations.
+DeliverMyFood is the rider and dispatch app for ShareMyFood. Verified riders claim approved food deliveries, record pickup and drop-off, and track earnings. Administrators review rider documents and investigate delivery reports.
 
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express.js-404D59?style=for-the-badge)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![JWT](https://img.shields.io/badge/JWT-black?style=for-the-badge&logo=JSON%20web%20tokens)](https://jwt.io/)
-[![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
-[![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://render.com/)
+**[Open DeliverMyFood](https://delivermyfood-dattahotur.vercel.app)** · [Try ShareMyFood](https://sharemyfood-dattahotur.vercel.app) · [ShareMyFood source](https://github.com/dattahotur/ShareMyFood_APP) · [API health](https://sharemyfood-api.onrender.com/health)
 
----
+> College portfolio demo. Use fictional details only. The shared API may take a moment to wake up after inactivity.
 
-## 📌 Project Overview
+## From an approved order to a completed trip
 
-**Deliver My Food** is a production-grade, full-stack logistics and delivery partner application. It serves as the operations and dispatch portal that handles the complete delivery lifecycle for surplus food orders created on the **ShareMyFood** network.
+| Stage | Rider experience | What the shared API does |
+| --- | --- | --- |
+| Verification | Register as a rider, submit documents and add vehicle details. | Checks verification before allowing a claim. |
+| Assignment | Go online and choose an available job. | Assigns the job to one rider and withholds the recipient’s phone number from the open queue. |
+| Pickup | Review the assigned trip and confirm collection. | Checks the assigned rider and the current delivery state. |
+| Completion | Confirm delivery and review the earnings entry. | Completes the linked order and credits ₹45 once, even if the request is retried. |
 
-The platform empowers delivery riders to manage their availability, accept live orders, track delivery milestones, and coordinate payouts. Simultaneously, administrators can verify new riders, monitor service quality, and handle customer reports of late or damaged packages.
+The earnings screen shows the balance, weekly activity and withdrawal history. Withdrawals are demo ledger entries. No money is transferred.
 
-The system is directly integrated with **ShareMyFood**'s dispatch gateway:
+## Screenshots
 
-```
-ShareMyFood Order Approved ➔ Delivery Request Created ➔ Rider Accepts Delivery ➔ Pickup ➔ Delivered
-```
+| View | Select an image to enlarge |
+| --- | --- |
+| Active trip | [![Assigned delivery with pickup and drop-off progress](screenshots/active-delivery.png)](screenshots/active-delivery.png) |
+| Earnings | [![Weekly earnings chart and withdrawal history](screenshots/earnings.png)](screenshots/earnings.png) |
+| Moderation | [![Rider reports and administrator actions](screenshots/admin-reports.png)](screenshots/admin-reports.png) |
 
----
+## How report counts work
 
-## 🏗️ System Architecture & Integration
+A customer or donor can report a delivery issue. Administrators review active reports, issue warnings and manage restrictions. The dashboard and profile use the same report totals.
 
-Deliver My Food is built on a modular client-server architecture. It handles identity management for logistics riders and interacts dynamically with ShareMyFood's main Order microservice to sync delivery requests.
+- **Active** counts unresolved issues.
+- **Resolved** counts issues already handled.
+- **Total** includes both. A rating without an issue leaves these counts unchanged.
 
-```mermaid
-graph TD
-    %% Styling
-    classDef main fill:#e1f5fe,stroke:#039be5,stroke-width:2px;
-    classDef backend fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
-    classDef db fill:#ede7f6,stroke:#5e35b1,stroke-width:2px;
-    classDef peer fill:#fff8e1,stroke:#f57f17,stroke-width:2px;
+For example, if two reports arrive and an administrator resolves one, the rider sees **1 active · 1 resolved · 2 total**. Acknowledging a warning preserves the report history.
 
-    Client["Rider React UI<br>(Vite - Port 5175)"]:::main
-    Backend["Express Backend<br>(Port 5010)"]:::backend
-    Atlas["MongoDB Atlas Database<br>(foodwaste_delivery_partners)"]:::db
-    
-    SMF["ShareMyFood App<br>(Order microservice)"]:::peer
+## Architecture
 
-    %% Communications
-    Client -->|API Requests| Backend
-    Backend -->|Model Operations| Atlas
-    
-    SMF -->|Create Delivery Dispatches| Backend
-    Backend -->|Sync Delivery Lifecycle| SMF
-```
+![Two Vercel clients call one Express API on Render, which connects to MongoDB Atlas](docs/architecture.svg)
 
----
+This repository serves the React 19 and Vite client. [ShareMyFood’s Express API](https://github.com/dattahotur/ShareMyFood_APP/tree/main/backend) manages rider sessions, trip assignments and balances. Both apps can use the same email for separate customer and rider accounts.
 
-## ⚡ Core Features
+| Code | Responsibility |
+| --- | --- |
+| [Auth context](src/context/AuthContext.jsx) | Rider sign-in and session handling |
+| [Orders](src/pages/Orders.jsx) | Available jobs and acceptance |
+| [Dashboard](src/pages/Dashboard.jsx) | Availability, active trips and earnings |
+| [Admin reports](src/pages/admin/AdminReports.jsx) | Warnings, restrictions and report review |
+| [Delivery transactions](https://github.com/dattahotur/ShareMyFood_APP/blob/main/backend/services/deliveryService.js) | Assignment, status transitions and credits |
 
-### 🚚 Rider Features
-* **Availability Toggle**: Switch status between online and offline to start or stop receiving nearby order dispatches.
-* **Available Feed**: Browse available delivery requests containing pick-up/drop-off addresses and quantities.
-* **Delivery Lifecycle Tracking**: Update order status as they progress through milestones:
-  ```
-  Pending ➔ Accepted ➔ Picked Up ➔ Delivered
-  ```
-* **Earnings Wallet**: Calculate earnings dynamically (flat rate of ₹45 per delivery), view weekly graphs, and place bank/UPI withdrawal requests.
+## Run locally
 
-### ⭐ Rating & Report System
-* **Feedback Sync**: Donors and users on the main ShareMyFood application can submit ratings and reports against riders.
-* **Duplicate Prevention**: Implements validation logic that prevents duplicate report submissions on the same order.
-* **History Tracking**: Tracks full historical report logs under rider profiles to help admins evaluate performance.
+1. Install Node.js 24 and npm. Start the [shared API](https://github.com/dattahotur/ShareMyFood_APP#run-locally) on port 5000 using a development database with replica-set support. The deployed app uses that backend. Leave this repository’s legacy `server/` directory stopped.
+2. Clone the rider client and install its dependencies.
 
-### ⚠️ Advanced Warning System
-* **Admin Review**: Admins review customer reports and can issue formal warnings.
-* **Rider Dashboard Alerts**: Riders receive a critical warning alert on login that blocks access until they acknowledge it.
-* **Constraint Validation**: Only **one active warning** is allowed at a time. A new warning can only be issued after the previous warning has been acknowledged.
-
-### 🛡️ Admin Portal
-* **Verification Moderation**: Verify new delivery partner registrations and check submitted documents.
-* **Account Restriction**: Suspend or delete riders with high report counts or repeated warnings.
-* **Quality Assurance**: Inspect ongoing complaints and issue formal warnings.
-
----
-
-## 📸 Screenshots
-
-### Rider Dashboard (Available Deliveries)
-![Rider Dashboard](./screenshots/rider-dashboard.png)
-
-### Active Delivery lifecycle
-![Active Delivery](./screenshots/active-delivery.png)
-
-### Earnings & Withdrawal Wallet
-![Earnings](./screenshots/earnings.png)
-
-### Warning Notification Modal
-![Warning System](./screenshots/warning-system.png)
-
-### Admin Reports Moderation
-![Admin Reports](./screenshots/admin-reports.png)
-
----
-
-## 🛠️ Tech Stack
-
-* **Frontend**: React (Vite), Vanilla CSS, Lucide Icons, Axios, React Router DOM
-* **Backend**: Node.js, Express.js
-* **Database**: MongoDB Atlas, Mongoose ODM
-* **Deployment**: Vercel (Frontend), Render (Backend & Databases)
-
----
-
-## 📂 Project Structure
-
-```text
-DeliverMyFood/
-├── public/                 # Static public assets
-├── screenshots/            # Visual documentation images
-├── server/                 # Express backend server files
-│   ├── package.json        # Server dependency specifications
-│   ├── user-service.js     # Rider auth, profile, and warning management APIs
-│   └── users.json          # Seed data backup
-├── src/                    # React frontend source code
-│   ├── components/         # Reusable layout and navigation components
-│   ├── context/            # Auth and Toast state providers
-│   ├── pages/              # Dashboard, Orders, Earnings, and Profile pages
-│   ├── App.jsx             # Main routing and preloader setup
-│   └── index.css           # Core styling system
-├── .gitignore              # Git excluded file configurations
-├── README.md               # Project documentation
-├── vercel.json             # Vercel SPA routing rules
-└── vite.config.js          # Vite server port configurations
+```sh
+git clone https://github.com/dattahotur/Deliver_My_Food_APP.git
+cd Deliver_My_Food_APP
+npm ci
 ```
 
----
+3. Create `.env.local` in the repository root. Use the API origin without an `/api` suffix. If `VITE_LOCAL_API_URL` is set, it takes precedence.
 
-## ⚙️ Local Installation & Running
-
-### Step 1: Install dependencies
-Install dependencies for both frontend and backend:
-```bash
-# Install backend server dependencies
-cd server && npm install
-
-# Install frontend dependencies
-cd .. && npm install
+```dotenv
+VITE_API_URL=http://localhost:5000
 ```
 
-### Step 2: Set Environment Variables
-The server reads configuration details from environment variables. Set them up before starting:
-```env
-PORT=5010
-MONGO_URI=mongodb://localhost:27017/foodwaste_delivery_partners
-JWT_SECRET=your_jwt_signing_key_here
-```
-*(All production secrets and database URIs are excluded from git logs to ensure compliance).*
+4. Run `npm run dev` and open [localhost:5175](http://localhost:5175). Run `npm run build` to verify the production bundle.
 
-### Step 3: Run the Application
-1. Start the Backend Server:
-   ```bash
-   cd server && node user-service.js
-   ```
-2. Start the Frontend Client:
-   ```bash
-   cd .. && npm run dev
-   ```
-Access the application interface in your browser at: **[http://localhost:5175](http://localhost:5175)**.
+### Test a complete trip locally
 
----
+Use separate browser profiles for the donor, customer, administrator and rider. Use fictional records.
 
-## 🔑 API Specifications
+1. Start the [marketplace](https://github.com/dattahotur/ShareMyFood_APP#run-locally) on port 5173. Register a rider in DeliverMyFood and submit verification. Sign in to DeliverMyFood with the local admin account to approve the rider.
+2. Publish a listing in ShareMyFood, reserve a portion as the customer and select rider delivery. Approve the request as the donor.
+3. Accept the job in DeliverMyFood, confirm pickup and mark it delivered. Check that ShareMyFood shows the completed order and that the rider balance increased by ₹45.
 
-| Endpoint | Method | Description |
-| :--- | :---: | :--- |
-| `/register` | `POST` | Register a new rider/admin account. |
-| `/login` | `POST` | Authenticate accounts and return signed JWT. |
-| `/:id` | `GET` | Fetch profile details, verification status, and warnings. |
-| `/:id/online-status` | `PUT` | Toggle online availability state. |
-| `/:id/withdraw` | `POST` | Request an earnings withdrawal (Bank/UPI). |
-| `/:id/feedback` | `POST` | Submit donor/customer rating and report. |
-| `/:id/clear-warnings` | `POST` | Acknowledge active warning. |
-| `/warn-rider` | `POST` | (Admin) Issue warning to a rider. |
-| `/admin/all` | `GET` | (Admin) List all registered riders. |
-| `/admin/verifications` | `GET` | (Admin) Manage rider document approvals. |
-| `/admin/all-reports` | `GET` | (Admin) Fetch all submitted complaints. |
+## Author
 
----
-
-## 🛡️ Security Features
-
-1. **Password Protection**: Hashing algorithms powered by `bcryptjs`.
-2. **Auto-Logout checks**: Mount checks checking if account status is marked as `restricted` or `deleted` to instantly terminate JWT sessions.
-3. **Admin Controls**: Strict token checks for verification routes and warning issuances.
-4. **Input Constraints**: Validation regex checks for bank account numbers, UPI IDs, and IFSC formats during withdrawals.
-
----
-
-## 🚀 Future Improvements
-
-* **Real-time Location Tracking**: Map telemetry indicating delivery rider paths using Socket.IO.
-* **Route Optimization**: Multi-dropoff routing suggestions powered by Mapbox or Google Directions API.
-* **Push Notifications**: Firebase Cloud Messaging (FCM) integration for live order dispatch alerts.
-* **Mobile Applications**: Flutter or React Native port of the rider portal for background location services.
-
----
-
-## 👨‍💻 Author
-
-**Gargeya Datta Hotur** - *Full Stack Developer*
-* **GitHub**: [@dattahotur](https://github.com/dattahotur)
-* **LinkedIn**: [Gargeya Datta Hotur](https://www.linkedin.com/in/gargeya-datta-hotur-7ab80a322)
-* **Email**: dattahotur369@gmail.com
+**Gargeya Datta Hotur** · [GitHub](https://github.com/dattahotur) · [LinkedIn](https://www.linkedin.com/in/gargeya-datta-hotur-7ab80a322)

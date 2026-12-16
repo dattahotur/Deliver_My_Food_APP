@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 552" width="1040" height="552" role="img" aria-labelledby="title desc">
+<title id="title">ShareMyFood and DeliverMyFood deployment architecture</title>
+<desc id="desc">Two React clients on Vercel call one Express API on Render. The API authenticates requests and uses Mongoose to read and write MongoDB Atlas.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#142c40;text-anchor:middle}.label{font-size:16px;font-weight:700;letter-spacing:2px}.name{font-size:29px;font-weight:700}.detail{font-size:20px}.muted{font-size:17px;fill:#476274}</style>
+<rect width="1040" height="552" rx="24" fill="#f2f6f9"/>
+<rect x="26" y="24" width="482" height="139" rx="16" fill="#d6f5e9" stroke="#8fd8bd"/>
+<rect x="532" y="24" width="482" height="139" rx="16" fill="#dfebff" stroke="#a9c7fb"/>
+<g class="label"><text x="267" y="59" style="fill:#09654d">VERCEL  /  REACT 18</text><text x="773" y="59" style="fill:#245496">VERCEL  /  REACT 19</text></g>
+<g class="name"><text x="267" y="98">ShareMyFood</text><text x="773" y="98">DeliverMyFood</text></g>
+<g class="detail"><text x="267" y="132">Listings, reservations and approvals</text><text x="773" y="132">Dispatch, trip status and earnings</text></g>
+<path d="M267 163v42h506v-42M520 205v31M520 377v53" fill="none" stroke="#476274" stroke-width="3"/>
+<path d="M512 230h16l-8 12zM512 424h16l-8 12z" fill="#476274"/>
+<text class="muted" x="520" y="191">HTTPS · JSON · JWT for protected routes</text>
+<rect x="104" y="242" width="832" height="135" rx="16" fill="#142c40"/>
+<text class="label" x="520" y="276" style="fill:#8ce7c9">RENDER  /  NODE.JS + EXPRESS</text>
+<text class="name" x="520" y="315" style="fill:white">Shared REST API</text>
+<text class="detail" x="520" y="350" style="fill:#e6f2fa">Role checks · Orders · Deliveries · Reports · Notifications</text>
+<text class="muted" x="541" y="411" style="text-anchor:start">Mongoose</text>
+<rect x="104" y="436" width="832" height="95" rx="16" fill="white" stroke="#a9bdcb"/>
+<text class="name" x="520" y="475">MongoDB Atlas</text>
+<text class="detail" x="520" y="509">Separate user and rider accounts · Shared order and delivery records</text>
+</svg>
